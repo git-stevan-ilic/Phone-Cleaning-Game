@@ -27,7 +27,7 @@ const flyerPieces:FlyerPiece[] = [
     {pieceID:"name",   slotLabel:"Business Name", text:businessName},
     {pieceID:"prices", slotLabel:"Prices",        text:"Phone Deep Clean $40 \u00B7 Tablet Deep Clean $20"},
     {pieceID:"phone",  slotLabel:"Phone Number",  text:"Call / Book: 864-757-2704"},
-    {pieceID:"est",    slotLabel:"Established",   text:"Greer, SC \u00B7 Est. 2019"}
+    {pieceID:"est",    slotLabel:"Established",   text:"Greer, SC \u00B7 Est. 2026"}
 ];
 
 /*--Helpers-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/

@@ -210,7 +210,7 @@ export const businessIdeaScript = {
         line(85, "john", "neutral", "Put the number big so folks can read it from across the street. 864-757-2704.")
     ],
     flyerDone: [
-        line(86, "john", "happy", "Greer, South Carolina. Established 2019. It's official.")
+        line(86, "john", "happy", "Greer, South Carolina. Established 2026. It's official.")
     ],
     finale: [
         line(87, "john", "happy", "I'm just trying to do right by the town and get every phone sparkling clean."),

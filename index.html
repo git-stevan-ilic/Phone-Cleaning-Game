@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0b1424">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="description" content="John Young's Deep Cell Phone Cleaning Company - a story game set in Greer, SC.">
+
+    <title>John Young's Deep Cell Phone Cleaning Company</title>
+    <link rel="icon"       type="image/webp" href="assets/images/ui/logo-emblem.webp">
+    <link rel="preload"    href="assets/fonts/oswald-bold.ttf" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="css/base-style.css">
+    <link rel="stylesheet" href="css/title-screen.css">
+    <link rel="stylesheet" href="css/chapter-select.css">
+    <link rel="stylesheet" href="css/music-screen.css">
+    <link rel="stylesheet" href="css/chapter-scene.css">
+    <link rel="stylesheet" href="css/cleaning-minigame.css">
+    <script  type="module" src="js/main.js"></script>
+</head>
+<body>
+    <div id="game-root">
+        <!--Title Screen------------------------------------------------------------------------------------------------------------------------------------------------------------------------>
+        <section id="title-screen" class="screen is-active">
+            <div class="screen-bg title-bg"></div>
+            <div class="title-content">
+                <img class="title-emblem" src="assets/images/ui/logo-emblem.webp" alt="">
+                <h1 class="title-heading">
+                    <span class="title-line-small">John Young's</span>
+                    <span class="title-line-large">Deep Cell Phone</span>
+                    <span class="title-line-accent">Cleaning Company</span>
+                </h1>
+                <p class="title-tagline">Greer, SC &bull; Est. 2019</p>
+                <div class="loading-block">
+                    <div class="loading-bar"><div id="loading-bar-fill" class="loading-bar-fill"></div></div>
+                    <span id="loading-text" class="loading-text">Loading 0%</span>
+                </div>
+                <button id="title-start-button" class="game-button primary-button" type="button" disabled>Tap to Start</button>
+            </div>
+        </section>
+        <!--Chapter Select---------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+        <section id="chapter-select" class="screen">
+            <div class="screen-bg select-bg"></div>
+            <header class="select-header">
+                <div class="select-brand">
+                    <img class="select-emblem" src="assets/images/ui/logo-emblem.webp" alt="">
+                    <div class="select-brand-text">
+                        <h1 class="select-title">John Young's<br><span class="select-title-large">Deep Cell Phone <span class="select-title-accent">Cleaning Company</span></span></h1>
+                        <p class="select-subtitle">Greer, SC &bull; Est. 2019 &bull; Phone Cleaning Simulator</p>
+                    </div>
+                </div>
+                <div class="select-stats">
+                    <div class="stat-chip">
+                        <span class="stat-icon star-icon"></span>
+                        <span id="stat-stars" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-chip">
+                        <span class="stat-icon coin-icon"></span>
+                        <span id="stat-money" class="stat-value">$0</span>
+                    </div>
+                    <p class="select-tagline">Building the business one clean phone at a time</p>
+                </div>
+            </header>
+
+            <div class="select-scroll">
+                <h2 class="section-heading">Chapter Select</h2>
+                <div id="featured-chapters" class="featured-grid"></div>
+                <h3 class="locked-heading">More Chapters &mdash; Locked (5&ndash;39)</h3>
+                <div id="locked-chapters" class="locked-grid"></div>
+            </div>
+
+            <footer class="select-footer">
+                <div class="footer-block footer-character">
+                    <img class="footer-portrait" src="assets/images/portraits/john-happy.webp" alt="John">
+                    <div>
+                        <h4 class="footer-label">Main Character: John</h4>
+                        <p class="footer-quote">"I'm just trying to do right by the town and get every phone sparkling clean."</p>
+                    </div>
+                </div>
+                <div class="footer-block footer-services">
+                    <h4 class="footer-label">Services</h4>
+                    <ul class="service-list">
+                        <li><span>Phone Deep Clean</span><span>$40</span></li>
+                        <li><span>Tablet Deep Clean</span><span>$20</span></li>
+                    </ul>
+                </div>
+                <div class="footer-block footer-contact">
+                    <h4 class="footer-label">Contact</h4>
+                    <a class="contact-phone" href="tel:+18647572704">Call / Book: 864-757-2704</a>
+                    <p class="contact-location">1102 West Poinsett St, Greer, SC 29650</p>
+                </div>
+                <div class="footer-actions">
+                    <button id="select-music-button" class="game-button secondary-button" type="button">Music</button>
+                    <button id="select-play-button" class="game-button primary-button" type="button">Play Chapter</button>
+                </div>
+            </footer>
+        </section>
+        <!--Chapter Scene----------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+        <section id="chapter-scene" class="screen">
+            <div id="scene-background" class="scene-background"></div>
+            <div id="scene-layer" class="scene-layer"></div>
+            <canvas id="minigame-canvas" class="minigame-canvas" hidden></canvas>
+            <div id="item-tray" class="item-tray" hidden></div>
+
+            <aside id="objective-tracker" class="objective-tracker">
+                <span id="objective-scene-title" class="objective-scene-title"></span>
+                <ul id="objective-list" class="objective-list"></ul>
+            </aside>
+
+            <div class="scene-controls">
+                <button id="hint-button" class="icon-button" type="button" aria-label="Hint">?</button>
+                <button id="pause-button" class="icon-button" type="button" aria-label="Pause">II</button>
+            </div>
+
+            <div id="dialogue-bubble" class="dialogue-bubble" hidden>
+                <img id="dialogue-portrait" class="dialogue-portrait" src="" alt="">
+                <div class="dialogue-body">
+                    <span id="dialogue-speaker" class="dialogue-speaker"></span>
+                    <p id="dialogue-text" class="dialogue-text"></p>
+                    <span class="dialogue-continue">Tap to continue &#9656;</span>
+                </div>
+            </div>
+
+            <div id="scene-title-card" class="scene-title-card" hidden>
+                <span id="scene-title-number" class="scene-title-number"></span>
+                <h2 id="scene-title-name" class="scene-title-name"></h2>
+            </div>
+
+            <div id="scene-toast" class="scene-toast" hidden></div>
+        </section>
+        <!--Overlays---------------------------------------------------------------------------------------------------------------------------------------------------------------------------->
+        <div id="music-screen" class="overlay" hidden>
+            <div class="overlay-panel music-panel">
+                <header class="overlay-header">
+                    <div>
+                        <h2 class="overlay-title">Music</h2>
+                        <p class="music-artist">Rechargeable xl350</p>
+                    </div>
+                    <button id="music-close-button" class="icon-button" type="button" aria-label="Close">&#10005;</button>
+                </header>
+                <div class="now-playing">
+                    <span class="now-playing-label">Now Playing</span>
+                    <span id="now-playing-title" class="now-playing-title"></span>
+                    <button id="music-toggle-button" class="icon-button" type="button" aria-label="Pause">II</button>
+                </div>
+                <ol id="song-list" class="song-list"></ol>
+                <label class="volume-control">
+                    <span>Volume</span>
+                    <input id="music-volume" type="range" min="0" max="100" value="70">
+                </label>
+            </div>
+        </div>
+        <div id="pause-menu" class="overlay" hidden>
+            <div class="overlay-panel pause-panel">
+                <h2 class="overlay-title">Paused</h2>
+                <button id="pause-resume-button" class="game-button primary-button" type="button">Resume</button>
+                <button id="pause-music-button" class="game-button secondary-button" type="button">Music</button>
+                <button id="pause-exit-button" class="game-button secondary-button" type="button">Exit to Chapter Select</button>
+                <p class="pause-note">Progress is saved at the start of each scene.</p>
+            </div>
+        </div>
+        <div id="reward-popup" class="overlay" hidden>
+            <div class="overlay-panel reward-panel">
+                <span class="reward-label">Chapter Complete</span>
+                <h2 id="reward-chapter-name" class="overlay-title"></h2>
+                <div class="reward-items">
+                    <div class="reward-item">
+                        <span class="stat-icon coin-icon large-icon"></span>
+                        <span id="reward-money" class="reward-value"></span>
+                    </div>
+                    <div class="reward-item">
+                        <span class="stat-icon star-icon large-icon"></span>
+                        <span class="reward-value">Gold Star</span>
+                    </div>
+                </div>
+                <button id="reward-continue-button" class="game-button primary-button" type="button">Continue</button>
+            </div>
+        </div>
+        <div id="rotate-screen" class="rotate-screen" hidden>
+            <div class="rotate-phone-icon"></div>
+            <p class="rotate-text">Rotate your phone to play</p>
+        </div>
+    </div>
+</body>
+</html>

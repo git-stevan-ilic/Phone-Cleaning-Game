@@ -1,0 +1,227 @@
+import { setObjectiveTitle, setObjectives, updateObjective, completeObjective, clearObjectives } from "./ui/objective-tracker.js";
+import { showTray, hideTray, collectTrayItem, selectTrayItem, onTraySelect } from "./ui/item-tray.js";
+import { getElement, showScreen, isAnyOverlayOpen } from "./screen-manager.js";
+import { getResumeSceneIndex, setResumeSceneIndex, completeChapter } from "./game-state.js";
+import { startHints, stopHints, setHint } from "./ui/hint-system.js";
+import { playDialogue } from "./ui/dialogue-bubble.js";
+import { setExitHandler } from "./ui/pause-menu.js";
+import { showReward } from "./ui/reward-popup.js";
+import { preloadAssets } from "./asset-loader.js";
+const backgroundFadeTime = 600;
+const titleCardTime = 2800;
+const toastTime = 2400;
+const waitStep = 100;
+let toastTimer = 0;
+function createAbortError() {
+    return new DOMException("Scene aborted", "AbortError");
+}
+;
+function isAbortError(error) {
+    return error instanceof DOMException && error.name === "AbortError";
+}
+;
+function wait(ms, signal) {
+    return new Promise((resolve, reject) => {
+        if (signal.aborted) {
+            reject(createAbortError());
+            return;
+        }
+        let elapsed = 0;
+        const handleAbort = () => {
+            window.clearInterval(timer);
+            reject(createAbortError());
+        };
+        const timer = window.setInterval(() => {
+            if (isAnyOverlayOpen())
+                return;
+            elapsed += waitStep;
+            if (elapsed < ms)
+                return;
+            window.clearInterval(timer);
+            signal.removeEventListener("abort", handleAbort);
+            resolve();
+        }, waitStep);
+        signal.addEventListener("abort", handleAbort, { once: true });
+    });
+}
+;
+function waitForClick(element, signal) {
+    return new Promise((resolve, reject) => {
+        if (signal.aborted) {
+            reject(createAbortError());
+            return;
+        }
+        const handleClick = () => {
+            signal.removeEventListener("abort", handleAbort);
+            resolve();
+        };
+        const handleAbort = () => {
+            element.removeEventListener("click", handleClick);
+            reject(createAbortError());
+        };
+        element.addEventListener("click", handleClick, { once: true });
+        signal.addEventListener("abort", handleAbort, { once: true });
+    });
+}
+;
+function applyPosition(element, position) {
+    element.style.left = `${position.x}%`;
+    element.style.top = `${position.y}%`;
+    element.style.width = `${position.width}%`;
+    element.style.height = `${position.height}%`;
+}
+;
+function addHotspot(hotspotID, label, position) {
+    const hotspot = document.createElement("button");
+    const tag = document.createElement("span");
+    hotspot.type = "button";
+    hotspot.className = "hotspot";
+    hotspot.dataset.hotspotId = hotspotID;
+    hotspot.setAttribute("aria-label", label);
+    tag.className = "hotspot-label";
+    tag.textContent = label;
+    hotspot.appendChild(tag);
+    applyPosition(hotspot, position);
+    getElement("scene-layer").appendChild(hotspot);
+    return hotspot;
+}
+;
+function addItem(itemID, image, position) {
+    const item = document.createElement("img");
+    item.className = "scene-item";
+    item.dataset.itemId = itemID;
+    item.src = image;
+    item.alt = "";
+    item.draggable = false;
+    applyPosition(item, position);
+    item.style.height = "auto";
+    getElement("scene-layer").appendChild(item);
+    return item;
+}
+;
+function addCharacter(speaker, expression, x) {
+    const character = document.createElement("img");
+    character.className = "scene-character";
+    character.src = `assets/images/portraits/${speaker}-${String(expression)}.webp`;
+    character.alt = "";
+    character.draggable = false;
+    character.style.left = `${x}%`;
+    getElement("scene-layer").appendChild(character);
+    return character;
+}
+;
+async function setBackground(image, signal) {
+    const background = getElement("scene-background");
+    const value = `url("${image}")`;
+    if (background.style.backgroundImage === value)
+        return;
+    if (background.style.backgroundImage) {
+        background.classList.add("is-fading");
+        await wait(backgroundFadeTime, signal);
+    }
+    background.style.backgroundImage = value;
+    background.classList.remove("is-fading");
+}
+;
+async function showSceneTitle(sceneNumber, title, signal) {
+    const card = getElement("scene-title-card");
+    getElement("scene-title-number").textContent = `Scene ${sceneNumber}`;
+    getElement("scene-title-name").textContent = title;
+    card.hidden = false;
+    try {
+        await wait(titleCardTime, signal);
+    }
+    finally {
+        card.hidden = true;
+    }
+}
+;
+function showToast(text) {
+    const toast = getElement("scene-toast");
+    window.clearTimeout(toastTimer);
+    toast.hidden = true;
+    toast.textContent = text;
+    void toast.offsetWidth;
+    toast.hidden = false;
+    toastTimer = window.setTimeout(() => {
+        toast.hidden = true;
+    }, toastTime);
+}
+;
+function clearScene() {
+    getElement("scene-layer").replaceChildren();
+    getElement("minigame-canvas").hidden = true;
+    getElement("chapter-scene").querySelectorAll(".minigame-hud").forEach((hud) => hud.remove());
+    getElement("scene-toast").hidden = true;
+    window.clearTimeout(toastTimer);
+    hideTray();
+    clearObjectives();
+    setHint(null);
+}
+;
+function createContext(signal) {
+    return {
+        signal: signal,
+        sceneRoot: getElement("chapter-scene"),
+        sceneLayer: getElement("scene-layer"),
+        canvas: getElement("minigame-canvas"),
+        setBackground: (image) => setBackground(image, signal),
+        playDialogue: (sequence) => playDialogue(sequence, signal),
+        setObjectives: setObjectives,
+        updateObjective: updateObjective,
+        completeObjective: completeObjective,
+        setHint: setHint,
+        addHotspot: addHotspot,
+        addItem: addItem,
+        addCharacter: addCharacter,
+        waitForClick: (element) => waitForClick(element, signal),
+        showTray: showTray,
+        collectTrayItem: collectTrayItem,
+        selectTrayItem: selectTrayItem,
+        onTraySelect: onTraySelect,
+        hideTray: hideTray,
+        showToast: showToast,
+        wait: (ms) => wait(ms, signal)
+    };
+}
+;
+export async function runChapter(definition, chapter) {
+    const controller = new AbortController();
+    const context = createContext(controller.signal);
+    const startIndex = getResumeSceneIndex(chapter.chapterID) ?? 0;
+    setExitHandler(() => controller.abort());
+    clearScene();
+    showScreen("chapter-scene");
+    try {
+        await preloadAssets(definition.assets, () => undefined);
+        startHints();
+        for (let index = startIndex; index < definition.scenes.length; index++) {
+            const scene = definition.scenes[index];
+            if (!scene)
+                break;
+            setResumeSceneIndex(chapter.chapterID, index);
+            clearScene();
+            await setBackground(scene.background, controller.signal);
+            await showSceneTitle(index + 1, scene.title, controller.signal);
+            setObjectiveTitle(`Scene ${index + 1} \u00B7 ${scene.title}`);
+            await scene.run(context);
+        }
+        stopHints();
+        clearScene();
+        const isFirstCompletion = completeChapter(chapter.chapterID, chapter.rewardMoney);
+        await showReward(chapter, isFirstCompletion);
+    }
+    catch (error) {
+        if (!isAbortError(error))
+            console.error(`Chapter ${chapter.chapterID} failed`, error);
+    }
+    finally {
+        setExitHandler(null);
+        stopHints();
+        clearScene();
+        getElement("scene-background").style.backgroundImage = "";
+        showScreen("chapter-select");
+    }
+}
+;
+//# sourceMappingURL=scene-runner.js.map

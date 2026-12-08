@@ -1,0 +1,133 @@
+/*--Initial-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+import { getSong, getNextSong, defaultSongID } from "./song-data.js";
+import { getMusicSettings, updateMusicSettings } from "./game-state.js";
+import type { SongInfo } from "./song-data.js";
+
+export type SfxName            = "button-click" | "item-pickup" | "mission-complete" | "chapter-win" | "cloth-wipe" | "brush-scrub";
+export type MusicChangeHandler = (song:SongInfo, isPaused:boolean)=>void;
+
+const sfxVolume   = 0.7;
+const duckLevel   = 0.35;
+const fadeTime    = 0.15;
+const musicPlayer = new Audio();
+const listeners   = new Set<MusicChangeHandler>();
+
+let audioContext:AudioContext | null = null;
+let musicGain:GainNode | null        = null;
+let isUnlocked                       = false;
+let isDucked                         = false;
+let currentSong:SongInfo             = getSong(getMusicSettings().songID) ?? getSong(defaultSongID) as SongInfo;
+
+/*--Helpers-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+function getTargetVolume():number{
+    const level = getMusicSettings().volume / 100;
+    if(isDucked) return level * duckLevel;
+    return level;
+};
+function applyVolume():void{
+    const target = getTargetVolume();
+    if(audioContext && musicGain) musicGain.gain.setTargetAtTime(target, audioContext.currentTime, fadeTime);
+    else musicPlayer.volume = target;
+};
+function notify():void{
+    const isPaused = getMusicSettings().isPaused;
+    listeners.forEach((handler)=>handler(currentSong, isPaused));
+};
+function loadSong(song:SongInfo):void{
+    currentSong     = song;
+    musicPlayer.src = song.file;
+};
+async function startPlayback():Promise<void>{
+    if(!isUnlocked) return;
+    if(getMusicSettings().isPaused) return;
+    if(audioContext && audioContext.state === "suspended") await audioContext.resume();
+    try{
+        await musicPlayer.play();
+    }catch{
+        console.warn(`Music blocked for ${currentSong.title}`);
+    }
+};
+function connectAudioGraph():void{
+    try{
+        audioContext = new AudioContext();
+        musicGain    = audioContext.createGain();
+        const source = audioContext.createMediaElementSource(musicPlayer);
+        source.connect(musicGain).connect(audioContext.destination);
+    }catch{
+        audioContext = null;
+        musicGain    = null;
+        console.warn(`Web Audio unavailable, using basic playback`);
+    }
+};
+
+/*--Setup-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+export function initAudio():void{
+    musicPlayer.preload = "auto";
+    loadSong(currentSong);
+    musicPlayer.addEventListener("ended", ()=>{
+        playSong(getNextSong(currentSong.songID).songID);
+    });
+    musicPlayer.addEventListener("error", ()=>{
+        console.warn(`Missing song ${currentSong.file}`);
+    });
+    document.addEventListener("visibilitychange", ()=>{
+        if(document.hidden) musicPlayer.pause();
+        else void startPlayback();
+    });
+};
+export function unlockAudio():void{
+    if(isUnlocked) return;
+    isUnlocked = true;
+    connectAudioGraph();
+    applyVolume();
+    void startPlayback();
+};
+
+/*--Music-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+export function onMusicChange(handler:MusicChangeHandler):()=>void{
+    listeners.add(handler);
+    return ()=>listeners.delete(handler);
+};
+export function getCurrentSong():SongInfo{
+    return currentSong;
+};
+export function isMusicPaused():boolean{
+    return getMusicSettings().isPaused;
+};
+export function getMusicVolume():number{
+    return getMusicSettings().volume;
+};
+export function playSong(songID:number):void{
+    const song = getSong(songID);
+    if(!song) return;
+    updateMusicSettings({songID:song.songID, isPaused:false});
+    loadSong(song);
+    void startPlayback();
+    notify();
+};
+export function toggleMusic():boolean{
+    const isPaused = !getMusicSettings().isPaused;
+    updateMusicSettings({isPaused:isPaused});
+    if(isPaused) musicPlayer.pause();
+    else void startPlayback();
+    notify();
+    return isPaused;
+};
+export function setMusicVolume(volume:number):void{
+    const clamped = Math.min(100, Math.max(0, Math.round(volume)));
+    updateMusicSettings({volume:clamped});
+    applyVolume();
+};
+export function setMusicDucked(value:boolean):void{
+    isDucked = value;
+    applyVolume();
+};
+
+/*--Sound Effects-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+export function playSfx(name:SfxName):HTMLAudioElement | null{
+    if(!isUnlocked) return null;
+    const sound  = new Audio(`assets/audio/sfx/${name}.mp3`);
+    sound.volume = sfxVolume;
+    sound.play().catch(()=>undefined);
+    return sound;
+};

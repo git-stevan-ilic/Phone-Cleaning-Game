@@ -1,0 +1,191 @@
+/*--Panel-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+.music-panel{
+    width:      min(560px, 100%);
+    max-height: min(720px, 100%);
+}
+.music-artist{
+    margin-top:     2px;
+    font-size:      var(--text-sm);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color:          var(--color-text-muted);
+}
+
+/*--Now Playing-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+.now-playing{
+    display:       grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows:    auto auto;
+    align-items:   center;
+    column-gap:    12px;
+    padding:       12px 14px;
+    background:    rgba(7, 13, 24, 0.6);
+    border:        1px solid var(--color-gold-dark);
+    border-radius: var(--radius-md);
+}
+.now-playing-label{
+    grid-column:    1;
+    font-size:      var(--text-xs);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color:          var(--color-gold);
+}
+.now-playing-title{
+    grid-column:    1;
+    overflow:       hidden;
+    font-family:    var(--font-display);
+    font-size:      var(--text-lg);
+    font-weight:    700;
+    letter-spacing: 0.04em;
+    text-overflow:  ellipsis;
+    text-transform: uppercase;
+    white-space:    nowrap;
+}
+#music-toggle-button{
+    grid-column:  2;
+    grid-row:     1 / span 2;
+    border-color: var(--color-gold);
+    color:        var(--color-gold-light);
+}
+
+/*--Song List---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+.song-list{
+    display:                    flex;
+    flex-direction:             column;
+    gap:                        4px;
+    flex:                       1;
+    min-height:                 0;
+    overflow-y:                 auto;
+    padding-right:              4px;
+    -webkit-overflow-scrolling: touch;
+}
+.song-item{
+    display:       flex;
+    align-items:   center;
+    gap:           12px;
+    width:         100%;
+    min-height:    var(--touch-size);
+    padding:       8px 12px;
+    text-align:    left;
+    background:    rgba(26, 44, 74, 0.6);
+    border:        1px solid transparent;
+    border-radius: var(--radius-sm);
+    transition:    background var(--transition-fast), border-color var(--transition-fast);
+}
+.song-item:hover{
+    background:   rgba(26, 44, 74, 1);
+    border-color: var(--color-border-light);
+}
+.song-item.is-playing{
+    background:   rgba(232, 181, 74, 0.12);
+    border-color: var(--color-gold);
+}
+.song-number{
+    flex-shrink: 0;
+    width:       24px;
+    font-family: var(--font-display);
+    font-size:   var(--text-sm);
+    font-weight: 700;
+    color:       var(--color-text-muted);
+}
+.song-title{
+    flex:           1;
+    overflow:       hidden;
+    font-family:    var(--font-display);
+    font-size:      var(--text-md);
+    font-weight:    700;
+    letter-spacing: 0.04em;
+    text-overflow:  ellipsis;
+    text-transform: uppercase;
+    white-space:    nowrap;
+}
+.song-item.is-playing .song-number, .song-item.is-playing .song-title{
+    color: var(--color-gold-light);
+}
+
+/*--Equalizer---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+.song-equalizer{
+    display:     none;
+    flex-shrink: 0;
+    align-items: flex-end;
+    gap:         2px;
+    height:      16px;
+}
+.song-item.is-playing .song-equalizer{
+    display: inline-flex;
+}
+.song-equalizer i{
+    display:       block;
+    width:         3px;
+    height:        100%;
+    background:    var(--color-gold);
+    border-radius: 1px;
+    animation:     equalizer-bounce 900ms ease-in-out infinite;
+}
+.song-equalizer i:nth-child(2){
+    animation-delay: 200ms;
+}
+.song-equalizer i:nth-child(3){
+    animation-delay: 400ms;
+}
+.music-panel.is-paused .song-equalizer i{
+    animation-play-state: paused;
+}
+
+/*--Volume------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+.volume-control{
+    display:        flex;
+    align-items:    center;
+    gap:            14px;
+    font-size:      var(--text-sm);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color:          var(--color-text-muted);
+}
+#music-volume{
+    flex:               1;
+    height:             6px;
+    background:         var(--color-border);
+    border-radius:      3px;
+    cursor:             pointer;
+    accent-color:       var(--color-gold);
+    -webkit-appearance: none;
+    appearance:         none;
+}
+#music-volume::-webkit-slider-thumb{
+    width:              22px;
+    height:             22px;
+    background:         var(--color-gold);
+    border:             2px solid var(--color-gold-light);
+    border-radius:      50%;
+    box-shadow:         var(--shadow-glow);
+    -webkit-appearance: none;
+    appearance:         none;
+}
+#music-volume::-moz-range-thumb{
+    width:         20px;
+    height:        20px;
+    background:    var(--color-gold);
+    border:        2px solid var(--color-gold-light);
+    border-radius: 50%;
+}
+
+/*--Animations--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+@keyframes equalizer-bounce{
+    0%, 100% { transform: scaleY(0.3); }
+    50%      { transform: scaleY(1); }
+}
+
+/*--Mobile------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+@media (max-height: 540px){
+    .music-panel{
+        width: min(620px, 100%);
+    }
+    .now-playing{
+        padding: 6px 10px;
+    }
+    .song-item{
+        min-height: 36px;
+        padding:    5px 10px;
+    }
+}

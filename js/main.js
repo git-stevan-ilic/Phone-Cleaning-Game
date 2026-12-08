@@ -1,0 +1,48 @@
+import { chapterOne } from "./chapters/chapter-one/chapter-one.js";
+import { initChapterSelect } from "./screens/chapter-select.js";
+import { initRotateScreen } from "./screens/rotate-screen.js";
+import { initMusicScreen } from "./screens/music-screen.js";
+import { initTitleScreen } from "./screens/title-screen.js";
+import { initPauseMenu } from "./ui/pause-menu.js";
+import { initHints } from "./ui/hint-system.js";
+import { initAudio } from "./audio-manager.js";
+import { getChapter } from "./chapter-data.js";
+import { runChapter } from "./scene-runner.js";
+let isChapterRunning = false;
+const chapterDefinitions = new Map([
+    [chapterOne.chapterID, chapterOne]
+]);
+async function playChapter(chapterID) {
+    if (isChapterRunning)
+        return;
+    const chapter = getChapter(chapterID);
+    const definition = chapterDefinitions.get(chapterID);
+    if (!chapter || !definition || !chapter.isPlayable)
+        return;
+    isChapterRunning = true;
+    try {
+        await runChapter(definition, chapter);
+    }
+    finally {
+        isChapterRunning = false;
+    }
+}
+;
+async function main() {
+    document.addEventListener("contextmenu", (event) => event.preventDefault());
+    initAudio();
+    initRotateScreen();
+    initHints();
+    initPauseMenu();
+    initMusicScreen();
+    initChapterSelect((chapterID) => {
+        void playChapter(chapterID);
+    });
+    await initTitleScreen();
+    console.log(`Game ready`);
+}
+;
+main().catch((error) => {
+    console.error(`Game failed to start`, error);
+});
+//# sourceMappingURL=main.js.map

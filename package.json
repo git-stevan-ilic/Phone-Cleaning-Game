@@ -1,0 +1,18 @@
+{
+    "name": "phone-cleaning-game",
+    "version": "1.0.0",
+    "description": "John Young's Deep Cell Phone Cleaning Company - 2D story game",
+    "license": "ISC",
+    "author": "",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "tsc": "tsc --watch",
+        "build": "tsc",
+        "serve": "serve ."
+    },
+    "devDependencies": {
+        "serve": "^14.2.8",
+        "typescript": "^7.0.2"
+    }
+}

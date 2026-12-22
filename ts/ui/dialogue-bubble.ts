@@ -8,7 +8,11 @@ const msPerCharacter = 22;
 export const speakers:Record<SpeakerID, SpeakerInfo> = {
     john:    {displayName:"John",        side:"left"},
     loretta: {displayName:"Ms. Loretta", side:"right"},
-    ray:     {displayName:"Mr. Ray",     side:"right"}
+    ray:     {displayName:"Mr. Ray",     side:"right"},
+    denise:  {displayName:"Denise",      side:"right"},
+    tasha:   {displayName:"Tasha",       side:"right"},
+    marcus:  {displayName:"Marcus",      side:"right"},
+    earl:    {displayName:"Mr. Earl",    side:"right"}
 };
 
 /*--Helpers-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/

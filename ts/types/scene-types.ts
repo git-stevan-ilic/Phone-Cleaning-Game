@@ -59,4 +59,5 @@ export interface ChapterDefinition{
     chapterID: number;
     scenes:    Scene[];
     assets:    string[];
-}
+    hintDelay: number;
+};

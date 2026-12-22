@@ -2,7 +2,7 @@ import { requireImage, isInsideElement, flashPoint, waitForTaps } from "../../sc
 import { backgrounds, phoneImages, knockDoorLayout } from "./chapter-one-assets.js";
 import { knockDoorScript } from "./chapter-one-script.js";
 import { hintElement } from "../../ui/hint-system.js";
-import { createDirtLayer } from "./dirt-layer.js";
+import { createDirtLayer } from "../../cleaning/dirt-layer.js";
 const problemOrder = ["screen", "port", "speaker", "case"];
 const zones = knockDoorLayout.zones;
 function isInZone(point, zone) {

@@ -3,8 +3,8 @@ import { requireImage, isInsideElement, flashPoint, waitForTaps } from "../../sc
 import { backgrounds, phoneImages, knockDoorLayout } from "./chapter-one-assets.js";
 import { knockDoorScript } from "./chapter-one-script.js";
 import { hintElement } from "../../ui/hint-system.js";
-import { createDirtLayer } from "./dirt-layer.js";
-import type { DirtLayer, NormalizedRect, Point } from "./dirt-layer.js";
+import { createDirtLayer } from "../../cleaning/dirt-layer.js";
+import type { DirtLayer, NormalizedRect, Point } from "../../cleaning/dirt-layer.js";
 import type { Scene, SceneContext } from "../../types/scene-types.js";
 
 type ProblemID = "screen" | "port" | "speaker" | "case";

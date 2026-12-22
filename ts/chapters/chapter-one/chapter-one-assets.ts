@@ -1,6 +1,6 @@
 /*--Initial-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
 import type { ScenePosition, TrayItem } from "../../types/scene-types.js";
-import type { NormalizedRect, LayoutMargin, Point } from "./dirt-layer.js";
+import type { NormalizedRect, LayoutMargin, Point } from "../../cleaning/dirt-layer.js";
 
 const backgroundPath = "assets/images/backgrounds";
 const phonePath      = "assets/images/phone";

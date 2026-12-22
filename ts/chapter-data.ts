@@ -1,5 +1,6 @@
 /*--Initial-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
 import type { ChapterInfo, Difficulty } from "./types/chapter-types.js";
+import { isChapterComplete } from "./game-state.js";
 
 export const difficultyLabels:Record<Difficulty, string> = {
     easy:   "Easy",
@@ -18,7 +19,7 @@ export const chapters:ChapterInfo[] = [
         isFeatured:  true,
         isPlayable:  true
     },
-    {
+        {
         chapterID:   2,
         title:       "Word Spreads in Greer",
         description: "Help more locals as word spreads. Take on multiple phone & tablet cleanings.",
@@ -26,7 +27,7 @@ export const chapters:ChapterInfo[] = [
         rewardMoney: 200,
         cardImage:   "assets/images/chapter-cards/chapter-02-card.webp",
         isFeatured:  true,
-        isPlayable:  false
+        isPlayable:  true
     },
     {
         chapterID:   3,
@@ -102,4 +103,15 @@ export function getChapter(chapterID:number):ChapterInfo | null{
     const chapter = chapters.find((item)=>item.chapterID === chapterID);
     if(!chapter) return null;
     return chapter;
+};
+export function isChapterUnlocked(chapterID:number):boolean{
+    const chapter = getChapter(chapterID);
+    if(!chapter || !chapter.isPlayable) return false;
+    if(chapterID === 1) return true;
+    return isChapterComplete(chapterID - 1);
+};
+export function getLockLabel(chapterID:number):string{
+    const chapter = getChapter(chapterID);
+    if(!chapter || !chapter.isPlayable) return "Coming Soon";
+    return `Complete Chapter ${chapterID - 1}`;
 };

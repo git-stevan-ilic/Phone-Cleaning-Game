@@ -1,3 +1,4 @@
+import { isChapterComplete } from "./game-state.js";
 export const difficultyLabels = {
     easy: "Easy",
     mild: "Mild",
@@ -23,7 +24,7 @@ export const chapters = [
         rewardMoney: 200,
         cardImage: "assets/images/chapter-cards/chapter-02-card.webp",
         isFeatured: true,
-        isPlayable: false
+        isPlayable: true
     },
     {
         chapterID: 3,
@@ -99,6 +100,22 @@ export function getChapter(chapterID) {
     if (!chapter)
         return null;
     return chapter;
+}
+;
+export function isChapterUnlocked(chapterID) {
+    const chapter = getChapter(chapterID);
+    if (!chapter || !chapter.isPlayable)
+        return false;
+    if (chapterID === 1)
+        return true;
+    return isChapterComplete(chapterID - 1);
+}
+;
+export function getLockLabel(chapterID) {
+    const chapter = getChapter(chapterID);
+    if (!chapter || !chapter.isPlayable)
+        return "Coming Soon";
+    return `Complete Chapter ${chapterID - 1}`;
 }
 ;
 //# sourceMappingURL=chapter-data.js.map

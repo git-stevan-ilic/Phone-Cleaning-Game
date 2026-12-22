@@ -2,7 +2,7 @@ import { createHud, setInstruction, flashPoint, requireImage, waitForTaps, tapHo
 import { backgrounds, itemImages, phoneImages, qualityCheckLayout } from "./chapter-one-assets.js";
 import { qualityCheckScript } from "./chapter-one-script.js";
 import { hintElement } from "../../ui/hint-system.js";
-import { createDirtLayer } from "./dirt-layer.js";
+import { createDirtLayer } from "../../cleaning/dirt-layer.js";
 const spotRadius = 0.07;
 const spotSize = 0.02;
 const faintOpacity = 0.18;

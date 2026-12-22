@@ -1,7 +1,8 @@
 import { getElement, isAnyOverlayOpen } from "../screen-manager.js";
-const idleDelay = 10;
+const defaultIdleDelay = 10;
 const highlightDuration = 6000;
 let hintAction = null;
+let idleDelay = defaultIdleDelay;
 let idleSeconds = 0;
 let ticker = 0;
 function getHintButton() {
@@ -45,8 +46,9 @@ export function initHints() {
     getHintButton().disabled = true;
 }
 ;
-export function startHints() {
+export function startHints(delay = defaultIdleDelay) {
     stopHints();
+    idleDelay = Math.max(1, delay);
     resetIdle();
     ticker = window.setInterval(tick, 1000);
 }

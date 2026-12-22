@@ -1,5 +1,7 @@
 /*--Initial-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
 import { chapterOne } from "./chapters/chapter-one/chapter-one.js";
+import { chapterTwo } from "./chapters/chapter-two/chapter-two.js";
+import { getChapter, isChapterUnlocked } from "./chapter-data.js";
 import { initChapterSelect } from "./screens/chapter-select.js";
 import { initRotateScreen } from "./screens/rotate-screen.js";
 import { initMusicScreen } from "./screens/music-screen.js";
@@ -7,13 +9,13 @@ import { initTitleScreen } from "./screens/title-screen.js";
 import { initPauseMenu } from "./ui/pause-menu.js";
 import { initHints } from "./ui/hint-system.js";
 import { initAudio } from "./audio-manager.js";
-import { getChapter } from "./chapter-data.js";
 import { runChapter } from "./scene-runner.js";
 import type { ChapterDefinition } from "./types/scene-types.js";
 
 let isChapterRunning = false;
 const chapterDefinitions = new Map<number, ChapterDefinition>([
-    [chapterOne.chapterID, chapterOne]
+    [chapterOne.chapterID, chapterOne],
+    [chapterTwo.chapterID, chapterTwo]
 ]);
 
 /*--Chapters----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
@@ -21,7 +23,7 @@ async function playChapter(chapterID:number):Promise<void>{
     if(isChapterRunning) return;
     const chapter    = getChapter(chapterID);
     const definition = chapterDefinitions.get(chapterID);
-    if(!chapter || !definition || !chapter.isPlayable) return;
+    if(!chapter || !definition || !isChapterUnlocked(chapterID)) return;
     isChapterRunning = true;
     try{
         await runChapter(definition, chapter);

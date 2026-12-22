@@ -1,6 +1,6 @@
 import { getMoney, getStars, isChapterComplete, onStateChange, formatMoney } from "../game-state.js";
+import { chapters, difficultyLabels, isChapterUnlocked, getLockLabel } from "../chapter-data.js";
 import { getElement, onScreenEnter } from "../screen-manager.js";
-import { chapters, difficultyLabels, getChapter } from "../chapter-data.js";
 import { openMusicScreen } from "./music-screen.js";
 import { playSfx } from "../audio-manager.js";
 const cardButtons = new Map();
@@ -34,7 +34,7 @@ function createFeaturedCard(chapter) {
     reward.appendChild(createStar());
     meta.append(createNode("span", "card-difficulty", `Difficulty: ${difficultyLabels[chapter.difficulty]}`), reward);
     bottom.append(createNode("p", "card-description", chapter.description ?? ""), meta);
-    lock.append(createNode("span", "lock-icon"), createNode("span", "", "Coming Soon"));
+    lock.append(createNode("span", "lock-icon"), createNode("span", "card-lock-label", getLockLabel(chapter.chapterID)));
     card.append(art, createNode("div", "card-shade"), top, bottom, lock, createStar("card-complete-badge stat-icon star-icon"));
     return card;
 }
@@ -69,15 +69,14 @@ function renderCards() {
 ;
 function updateCards() {
     cardButtons.forEach((card, chapterID) => {
-        const chapter = getChapter(chapterID);
-        if (!chapter)
-            return;
-        card.classList.toggle("is-locked", !chapter.isPlayable);
+        const label = card.querySelector(".card-lock-label");
+        card.classList.toggle("is-locked", !isChapterUnlocked(chapterID));
         card.classList.toggle("is-selected", chapterID === selectedChapterID);
         card.classList.toggle("is-complete", isChapterComplete(chapterID));
+        if (label)
+            label.textContent = getLockLabel(chapterID);
     });
-    const selected = getChapter(selectedChapterID);
-    getElement("select-play-button").disabled = !selected || !selected.isPlayable;
+    getElement("select-play-button").disabled = !isChapterUnlocked(selectedChapterID);
 }
 ;
 function updateStats() {
@@ -85,7 +84,15 @@ function updateStats() {
     getElement("stat-money").textContent = formatMoney(getMoney());
 }
 ;
+function pickDefaultChapter() {
+    const next = chapters.find((chapter) => isChapterUnlocked(chapter.chapterID) && !isChapterComplete(chapter.chapterID));
+    if (!next)
+        return 1;
+    return next.chapterID;
+}
+;
 function refresh() {
+    selectedChapterID = pickDefaultChapter();
     updateCards();
     updateStats();
 }
@@ -98,7 +105,7 @@ function startChapter(chapterID) {
 }
 ;
 function handleCardClick(chapter) {
-    if (!chapter.isPlayable)
+    if (!isChapterUnlocked(chapter.chapterID))
         return;
     if (chapter.chapterID === selectedChapterID) {
         startChapter(chapter.chapterID);

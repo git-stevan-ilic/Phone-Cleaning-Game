@@ -19,6 +19,7 @@ export const chapterOne = {
         sceneReturnPhone,
         sceneBusinessIdea
     ],
-    assets: chapterOneAssets
+    assets: chapterOneAssets,
+    hintDelay: 10
 };
 //# sourceMappingURL=chapter-one.js.map

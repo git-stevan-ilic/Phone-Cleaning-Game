@@ -3,8 +3,8 @@ import { createHud, setInstruction, flashPoint, requireImage, waitForTaps, tapHo
 import { backgrounds, itemImages, phoneImages, qualityCheckLayout } from "./chapter-one-assets.js";
 import { qualityCheckScript } from "./chapter-one-script.js";
 import { hintElement } from "../../ui/hint-system.js";
-import { createDirtLayer } from "./dirt-layer.js";
-import type { DirtLayer, DirtSpec, Point } from "./dirt-layer.js";
+import { createDirtLayer } from "../../cleaning/dirt-layer.js";
+import type { DirtLayer, DirtSpec, Point } from "../../cleaning/dirt-layer.js";
 import type { Scene, SceneContext } from "../../types/scene-types.js";
 
 const spotRadius    = 0.07;

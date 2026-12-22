@@ -1,11 +1,12 @@
 /*--Initial-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
-import type { HintAction } from "../types/scene-types.js";
 import { getElement, isAnyOverlayOpen } from "../screen-manager.js";
+import type { HintAction } from "../types/scene-types.js";
 
-const idleDelay         = 10;
+const defaultIdleDelay  = 10;
 const highlightDuration = 6000;
 
 let hintAction:HintAction | null = null;
+let idleDelay                    = defaultIdleDelay;
 let idleSeconds                  = 0;
 let ticker                       = 0;
 
@@ -42,8 +43,9 @@ export function initHints():void{
     getHintButton().addEventListener("click", runHint);
     getHintButton().disabled = true;
 };
-export function startHints():void{
+export function startHints(delay:number = defaultIdleDelay):void{
     stopHints();
+    idleDelay = Math.max(1, delay);
     resetIdle();
     ticker = window.setInterval(tick, 1000);
 };

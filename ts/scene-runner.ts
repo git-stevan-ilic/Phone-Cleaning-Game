@@ -1,8 +1,8 @@
 /*--Initial-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
 import { setObjectiveTitle, setObjectives, updateObjective, completeObjective, clearObjectives } from "./ui/objective-tracker.js";
 import { showTray, hideTray, collectTrayItem, selectTrayItem, onTraySelect } from "./ui/item-tray.js";
-import { getElement, showScreen, isAnyOverlayOpen } from "./screen-manager.js";
 import { getResumeSceneIndex, setResumeSceneIndex, completeChapter } from "./game-state.js";
+import { getElement, showScreen, isAnyOverlayOpen } from "./screen-manager.js";
 import { startHints, stopHints, setHint } from "./ui/hint-system.js";
 import { playDialogue } from "./ui/dialogue-bubble.js";
 import { setExitHandler } from "./ui/pause-menu.js";
@@ -198,7 +198,7 @@ export async function runChapter(definition:ChapterDefinition, chapter:ChapterIn
     showScreen("chapter-scene");
     try{
         await preloadAssets(definition.assets, ()=>undefined);
-        startHints();
+        startHints(definition.hintDelay);
         for(let index = startIndex; index < definition.scenes.length; index++){
             const scene = definition.scenes[index];
             if(!scene) break;

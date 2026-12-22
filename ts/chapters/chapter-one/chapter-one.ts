@@ -23,5 +23,6 @@ export const chapterOne:ChapterDefinition = {
         sceneReturnPhone,
         sceneBusinessIdea
     ],
-    assets:    chapterOneAssets
+    assets:    chapterOneAssets,
+    hintDelay: 10
 };

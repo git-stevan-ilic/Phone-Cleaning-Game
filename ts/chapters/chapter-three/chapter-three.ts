@@ -25,5 +25,5 @@ export const chapterThree:ChapterDefinition = {
     ],
     assets:    chapterThreeAssets,
     hintDelay: 15,
-        voiceScenes: [16, 26, 37, 51, 62, 69, 80, 92]
+    voiceScenes: [16, 26, 37, 51, 62, 69, 80, 92]
 };

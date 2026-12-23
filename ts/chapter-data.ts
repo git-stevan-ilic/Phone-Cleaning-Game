@@ -29,7 +29,7 @@ export const chapters:ChapterInfo[] = [
         isFeatured:  true,
         isPlayable:  true
     },
-    {
+        {
         chapterID:   3,
         title:       "The Shop on Poinsett Street",
         description: "Lease and open the first shop. Hire staff, upgrade tools, serve more customers.",
@@ -37,7 +37,7 @@ export const chapters:ChapterInfo[] = [
         rewardMoney: 400,
         cardImage:   "assets/images/chapter-cards/chapter-03-card.webp",
         isFeatured:  true,
-        isPlayable:  false
+        isPlayable:  true
     },
     {
         chapterID:   4,

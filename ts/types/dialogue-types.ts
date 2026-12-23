@@ -7,6 +7,10 @@ export interface SpeakerExpressions{
     tasha:   "neutral" | "happy" | "surprised";
     marcus:  "neutral" | "happy" | "worried";
     earl:    "neutral" | "happy" | "laughing";
+    walter:  "neutral" | "happy";
+    kyle:    "neutral" | "happy";
+    andre:   "neutral" | "happy" | "surprised";
+    mike:    "neutral" | "worried" | "happy";
 }
 
 export type SpeakerID   = keyof SpeakerExpressions;

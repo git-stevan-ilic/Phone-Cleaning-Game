@@ -8,7 +8,11 @@ export const speakers = {
     denise: { displayName: "Denise", side: "right" },
     tasha: { displayName: "Tasha", side: "right" },
     marcus: { displayName: "Marcus", side: "right" },
-    earl: { displayName: "Mr. Earl", side: "right" }
+    earl: { displayName: "Mr. Earl", side: "right" },
+    walter: { displayName: "Mr. Briggs", side: "right" },
+    kyle: { displayName: "Kyle", side: "right" },
+    andre: { displayName: "Andre", side: "right" },
+    mike: { displayName: "Mike", side: "right" }
 };
 function getPortraitPath(line) {
     return `assets/images/portraits/${line.speaker}-${line.expression}.webp`;

@@ -2,6 +2,11 @@ import { createHud, waitForTaps, isInsideElement } from "../scene-helpers.js";
 import { hintElement } from "../ui/hint-system.js";
 const openLabel = "Open";
 const wrongTime = 300;
+const defaultOptions = {
+    title: "Today's Schedule",
+    idleText: "Waiting for calls...",
+    allowRepeat: false
+};
 function createNode(tag, className, text = null) {
     const node = document.createElement(tag);
     node.className = className;
@@ -28,13 +33,14 @@ function createSlotButton(slot) {
     return button;
 }
 ;
-export function createScheduleBoard(context, slots) {
+export function createScheduleBoard(context, slots, options = {}) {
+    const settings = { ...defaultOptions, ...options };
     const hud = createHud(context);
     const board = createNode("div", "schedule-board");
     const list = createNode("ul", "schedule-slots");
     const caller = createCallerCard();
     const buttons = new Map();
-    const filled = new Set();
+    const assigned = new Map();
     slots.forEach((slot) => {
         const item = createNode("li", "");
         const button = createSlotButton(slot);
@@ -42,7 +48,7 @@ export function createScheduleBoard(context, slots) {
         item.appendChild(button);
         list.appendChild(item);
     });
-    board.append(createNode("h3", "schedule-title", "Today's Schedule"), caller, list);
+    board.append(createNode("h3", "schedule-title", settings.title), caller, list);
     hud.appendChild(board);
     const setCaller = (next) => {
         const portrait = caller.querySelector(".schedule-caller-portrait");
@@ -52,7 +58,7 @@ export function createScheduleBoard(context, slots) {
         if (portrait)
             portrait.src = next ? next.portrait : "";
         if (name)
-            name.textContent = next ? next.name : "Waiting for calls...";
+            name.textContent = next ? next.name : settings.idleText;
         if (request)
             request.textContent = next ? next.request : "";
     };
@@ -73,18 +79,19 @@ export function createScheduleBoard(context, slots) {
             if (!entry)
                 return false;
             const [entryID, button] = entry;
-            if (filled.has(entryID))
+            if (assigned.has(entryID) && !settings.allowRepeat)
                 return false;
             if (entryID !== slotID) {
                 mistakes++;
                 shake(button);
                 return false;
             }
+            const names = [...(assigned.get(entryID) ?? []), customerName];
             const name = button.querySelector(".schedule-name");
-            filled.add(entryID);
+            assigned.set(entryID, names);
             button.classList.add("is-filled");
             if (name)
-                name.textContent = customerName;
+                name.textContent = names.join(", ");
             return true;
         });
         context.setHint(null);

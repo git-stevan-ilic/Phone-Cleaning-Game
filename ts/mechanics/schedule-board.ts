@@ -12,6 +12,11 @@ export interface ScheduleCaller{
     request:  string;
     portrait: string;
 }
+export interface ScheduleOptions{
+    title:       string;
+    idleText:    string;
+    allowRepeat: boolean;
+}
 export interface ScheduleBoard{
     setCaller:      (caller:ScheduleCaller | null)=>void;
     waitForBooking: (slotID:string, customerName:string)=>Promise<number>;
@@ -20,6 +25,11 @@ export interface ScheduleBoard{
 
 const openLabel = "Open";
 const wrongTime = 300;
+const defaultOptions:ScheduleOptions = {
+    title:       "Today's Schedule",
+    idleText:    "Waiting for calls...",
+    allowRepeat: false
+};
 
 /*--Rendering---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
 function createNode<K extends keyof HTMLElementTagNameMap>(tag:K, className:string, text:string | null = null):HTMLElementTagNameMap[K]{
@@ -47,13 +57,14 @@ function createSlotButton(slot:ScheduleSlot):HTMLButtonElement{
 };
 
 /*--Board-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
-export function createScheduleBoard(context:SceneContext, slots:ScheduleSlot[]):ScheduleBoard{
-    const hud     = createHud(context);
-    const board   = createNode("div", "schedule-board");
-    const list    = createNode("ul", "schedule-slots");
-    const caller  = createCallerCard();
-    const buttons = new Map<string, HTMLButtonElement>();
-    const filled  = new Set<string>();
+export function createScheduleBoard(context:SceneContext, slots:ScheduleSlot[], options:Partial<ScheduleOptions> = {}):ScheduleBoard{
+    const settings = {...defaultOptions, ...options};
+    const hud      = createHud(context);
+    const board    = createNode("div", "schedule-board");
+    const list     = createNode("ul", "schedule-slots");
+    const caller   = createCallerCard();
+    const buttons  = new Map<string, HTMLButtonElement>();
+    const assigned = new Map<string, string[]>();
 
     slots.forEach((slot)=>{
         const item   = createNode("li", "");
@@ -62,7 +73,7 @@ export function createScheduleBoard(context:SceneContext, slots:ScheduleSlot[]):
         item.appendChild(button);
         list.appendChild(item);
     });
-    board.append(createNode("h3", "schedule-title", "Today's Schedule"), caller, list);
+    board.append(createNode("h3", "schedule-title", settings.title), caller, list);
     hud.appendChild(board);
 
     const setCaller = (next:ScheduleCaller | null):void=>{
@@ -71,7 +82,7 @@ export function createScheduleBoard(context:SceneContext, slots:ScheduleSlot[]):
         const request  = caller.querySelector<HTMLElement>(".schedule-caller-request");
         caller.classList.toggle("is-active", next !== null);
         if(portrait) portrait.src = next ? next.portrait : "";
-        if(name) name.textContent = next ? next.name : "Waiting for calls...";
+        if(name) name.textContent = next ? next.name : settings.idleText;
         if(request) request.textContent = next ? next.request : "";
     };
     const shake = (button:HTMLButtonElement):void=>{
@@ -89,16 +100,17 @@ export function createScheduleBoard(context:SceneContext, slots:ScheduleSlot[]):
             const entry = [...buttons.entries()].find(([, button])=>isInsideElement(point, button));
             if(!entry) return false;
             const [entryID, button] = entry;
-            if(filled.has(entryID)) return false;
+            if(assigned.has(entryID) && !settings.allowRepeat) return false;
             if(entryID !== slotID){
                 mistakes++;
                 shake(button);
                 return false;
             }
-            const name = button.querySelector<HTMLElement>(".schedule-name");
-            filled.add(entryID);
+            const names = [...(assigned.get(entryID) ?? []), customerName];
+            const name  = button.querySelector<HTMLElement>(".schedule-name");
+            assigned.set(entryID, names);
             button.classList.add("is-filled");
-            if(name) name.textContent = customerName;
+            if(name) name.textContent = names.join(", ");
             return true;
         });
         context.setHint(null);

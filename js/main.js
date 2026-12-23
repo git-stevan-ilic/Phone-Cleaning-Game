@@ -1,5 +1,6 @@
-import { chapterOne } from "./chapters/chapter-one/chapter-one.js";
+import { chapterThree } from "./chapters/chapter-three/chapter-three.js";
 import { chapterTwo } from "./chapters/chapter-two/chapter-two.js";
+import { chapterOne } from "./chapters/chapter-one/chapter-one.js";
 import { getChapter, isChapterUnlocked } from "./chapter-data.js";
 import { initChapterSelect } from "./screens/chapter-select.js";
 import { initRotateScreen } from "./screens/rotate-screen.js";
@@ -12,7 +13,8 @@ import { runChapter } from "./scene-runner.js";
 let isChapterRunning = false;
 const chapterDefinitions = new Map([
     [chapterOne.chapterID, chapterOne],
-    [chapterTwo.chapterID, chapterTwo]
+    [chapterTwo.chapterID, chapterTwo],
+    [chapterThree.chapterID, chapterThree]
 ]);
 async function playChapter(chapterID) {
     if (isChapterRunning)

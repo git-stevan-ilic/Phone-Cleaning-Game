@@ -4,7 +4,6 @@ import { setMusicDucked } from "../audio-manager.js";
 import { getElement } from "../screen-manager.js";
 
 const msPerCharacter = 22;
-
 export const speakers:Record<SpeakerID, SpeakerInfo> = {
     john:    {displayName:"John",        side:"left"},
     loretta: {displayName:"Ms. Loretta", side:"right"},
@@ -12,7 +11,11 @@ export const speakers:Record<SpeakerID, SpeakerInfo> = {
     denise:  {displayName:"Denise",      side:"right"},
     tasha:   {displayName:"Tasha",       side:"right"},
     marcus:  {displayName:"Marcus",      side:"right"},
-    earl:    {displayName:"Mr. Earl",    side:"right"}
+    earl:    {displayName:"Mr. Earl",    side:"right"},
+    walter:  {displayName:"Mr. Briggs",  side:"right"},
+    kyle:    {displayName:"Kyle",        side:"right"},
+    andre:   {displayName:"Andre",       side:"right"},
+    mike:    {displayName:"Mike",        side:"right"}
 };
 
 /*--Helpers-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/

@@ -34,7 +34,7 @@ export const chapters = [
         rewardMoney: 400,
         cardImage: "assets/images/chapter-cards/chapter-03-card.webp",
         isFeatured: true,
-        isPlayable: false
+        isPlayable: true
     },
     {
         chapterID: 4,

@@ -1,4 +1,4 @@
-import { setMusicDucked } from "../audio-manager.js";
+import { setMusicDucked, playVoice, stopVoice } from "../audio-manager.js";
 import { getElement } from "../screen-manager.js";
 const msPerCharacter = 22;
 export const speakers = {
@@ -36,6 +36,7 @@ function playLine(line, signal) {
     portrait.alt = info.displayName;
     speaker.textContent = info.displayName;
     text.textContent = "";
+    playVoice(line.lineID);
     return new Promise((resolve, reject) => {
         let index = 0;
         let isDone = false;
@@ -48,6 +49,7 @@ function playLine(line, signal) {
         };
         const cleanup = () => {
             window.clearInterval(timer);
+            stopVoice();
             bubble.removeEventListener("click", handleClick);
             signal.removeEventListener("abort", handleAbort);
         };
@@ -87,6 +89,7 @@ export async function playDialogue(sequence, signal) {
     finally {
         bubble.hidden = true;
         setMusicDucked(false);
+        stopVoice();
     }
 }
 ;

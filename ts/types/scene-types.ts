@@ -56,8 +56,9 @@ export interface Scene{
     run:        (context:SceneContext)=>Promise<void>;
 }
 export interface ChapterDefinition{
-    chapterID: number;
-    scenes:    Scene[];
-    assets:    string[];
-    hintDelay: number;
-};
+    chapterID:   number;
+    scenes:      Scene[];
+    assets:      string[];
+    hintDelay:   number;
+    voiceScenes: number[];
+}

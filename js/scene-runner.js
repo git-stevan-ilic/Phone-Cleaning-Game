@@ -2,6 +2,7 @@ import { setObjectiveTitle, setObjectives, updateObjective, completeObjective, c
 import { showTray, hideTray, collectTrayItem, selectTrayItem, onTraySelect } from "./ui/item-tray.js";
 import { getResumeSceneIndex, setResumeSceneIndex, completeChapter } from "./game-state.js";
 import { getElement, showScreen, isAnyOverlayOpen } from "./screen-manager.js";
+import { preloadVoices, releaseVoices, stopVoice } from "./audio-manager.js";
 import { startHints, stopHints, setHint } from "./ui/hint-system.js";
 import { playDialogue } from "./ui/dialogue-bubble.js";
 import { setExitHandler } from "./ui/pause-menu.js";
@@ -159,6 +160,23 @@ function clearScene() {
     setHint(null);
 }
 ;
+function getSceneVoiceIDs(definition, sceneIndex) {
+    const last = definition.voiceScenes[sceneIndex];
+    if (last === undefined)
+        return [];
+    const first = sceneIndex === 0 ? 1 : (definition.voiceScenes[sceneIndex - 1] ?? 0) + 1;
+    const lineIDs = [];
+    for (let number = first; number <= last; number++)
+        lineIDs.push(`ch${definition.chapterID}-${String(number).padStart(3, "0")}`);
+    return lineIDs;
+}
+;
+function loadSceneVoices(definition, sceneIndex) {
+    const lineIDs = [...getSceneVoiceIDs(definition, sceneIndex), ...getSceneVoiceIDs(definition, sceneIndex + 1)];
+    releaseVoices(lineIDs);
+    preloadVoices(lineIDs);
+}
+;
 function createContext(signal) {
     return {
         signal: signal,
@@ -200,6 +218,7 @@ export async function runChapter(definition, chapter) {
             if (!scene)
                 break;
             setResumeSceneIndex(chapter.chapterID, index);
+            loadSceneVoices(definition, index);
             clearScene();
             await setBackground(scene.background, controller.signal);
             await showSceneTitle(index + 1, scene.title, controller.signal);
@@ -218,6 +237,8 @@ export async function runChapter(definition, chapter) {
     finally {
         setExitHandler(null);
         stopHints();
+        stopVoice();
+        releaseVoices([]);
         clearScene();
         getElement("scene-background").style.backgroundImage = "";
         showScreen("chapter-select");

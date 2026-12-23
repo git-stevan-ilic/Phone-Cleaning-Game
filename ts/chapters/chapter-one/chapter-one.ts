@@ -24,5 +24,6 @@ export const chapterOne:ChapterDefinition = {
         sceneBusinessIdea
     ],
     assets:    chapterOneAssets,
-    hintDelay: 10
+    hintDelay: 10,
+    voiceScenes: [15, 24, 39, 45, 60, 66, 79, 88]
 };

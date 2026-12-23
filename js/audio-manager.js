@@ -1,12 +1,18 @@
 import { getSong, getNextSong, defaultSongID } from "./song-data.js";
 import { getMusicSettings, updateMusicSettings } from "./game-state.js";
 const sfxVolume = 0.7;
+const voiceVolume = 1;
 const duckLevel = 0.35;
 const fadeTime = 0.15;
 const musicPlayer = new Audio();
 const listeners = new Set();
+const voiceCache = new Map();
+const numberOnes = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+    "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+const numberTens = ["", "", "twenty", "thirty"];
 let audioContext = null;
 let musicGain = null;
+let currentVoice = null;
 let isUnlocked = false;
 let isDucked = false;
 let currentSong = getSong(getMusicSettings().songID) ?? getSong(defaultSongID);
@@ -146,6 +152,76 @@ export function playSfx(name) {
     sound.volume = sfxVolume;
     sound.play().catch(() => undefined);
     return sound;
+}
+;
+function numberWord(value) {
+    if (value < 20)
+        return numberOnes[value];
+    const tens = numberTens[Math.floor(value / 10)];
+    const rest = value % 10;
+    if (rest === 0)
+        return tens;
+    return `${tens}-${numberOnes[rest]}`;
+}
+;
+function getVoicePath(lineID) {
+    const chapterID = Number(lineID.slice(2, lineID.indexOf("-")));
+    return `assets/audio/voice/chapter-${numberWord(chapterID)}/${lineID}.mp3`;
+}
+;
+function getVoice(lineID) {
+    const cached = voiceCache.get(lineID);
+    if (cached)
+        return cached;
+    const voice = new Audio(getVoicePath(lineID));
+    voice.preload = "auto";
+    voice.volume = voiceVolume;
+    voice.addEventListener("error", () => console.warn(`Missing voice ${lineID}`), { once: true });
+    voiceCache.set(lineID, voice);
+    return voice;
+}
+;
+export function preloadVoices(lineIDs) {
+    lineIDs.forEach((lineID) => getVoice(lineID).load());
+}
+;
+export function releaseVoices(keepIDs) {
+    const keep = new Set(keepIDs);
+    voiceCache.forEach((voice, lineID) => {
+        if (keep.has(lineID) || voice === currentVoice)
+            return;
+        voice.removeAttribute("src");
+        voice.load();
+        voiceCache.delete(lineID);
+    });
+}
+;
+export function playVoice(lineID) {
+    stopVoice();
+    if (!isUnlocked)
+        return;
+    currentVoice = getVoice(lineID);
+    currentVoice.currentTime = 0;
+    currentVoice.play().catch(() => undefined);
+}
+;
+export function stopVoice() {
+    if (!currentVoice)
+        return;
+    currentVoice.pause();
+    currentVoice.currentTime = 0;
+    currentVoice = null;
+}
+;
+export function pauseVoice() {
+    if (currentVoice)
+        currentVoice.pause();
+}
+;
+export function resumeVoice() {
+    if (!isUnlocked || !currentVoice || currentVoice.ended)
+        return;
+    currentVoice.play().catch(() => undefined);
 }
 ;
 //# sourceMappingURL=audio-manager.js.map

@@ -1,6 +1,6 @@
 /*--Initial-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
 import type { DialogueSequence, DialogueLine, SpeakerInfo, SpeakerID } from "../types/dialogue-types.js";
-import { setMusicDucked } from "../audio-manager.js";
+import { setMusicDucked, playVoice, stopVoice } from "../audio-manager.js";
 import { getElement } from "../screen-manager.js";
 
 const msPerCharacter = 22;
@@ -42,6 +42,7 @@ function playLine(line:DialogueLine, signal:AbortSignal):Promise<void>{
     portrait.alt        = info.displayName;
     speaker.textContent = info.displayName;
     text.textContent    = "";
+    playVoice(line.lineID);
     
     return new Promise((resolve, reject)=>{
         let index  = 0;
@@ -56,6 +57,7 @@ function playLine(line:DialogueLine, signal:AbortSignal):Promise<void>{
         };
         const cleanup = ():void=>{
             window.clearInterval(timer);
+            stopVoice();
             bubble.removeEventListener("click", handleClick);
             signal.removeEventListener("abort", handleAbort);
         };
@@ -93,5 +95,6 @@ export async function playDialogue(sequence:DialogueSequence, signal:AbortSignal
     }finally{
         bubble.hidden = true;
         setMusicDucked(false);
+        stopVoice();
     }
 };

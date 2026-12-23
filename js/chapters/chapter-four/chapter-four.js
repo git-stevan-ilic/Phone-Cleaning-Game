@@ -20,6 +20,7 @@ export const chapterFour = {
         sceneSparklingKing
     ],
     assets: chapterFourAssets,
-    hintDelay: 30000
+    hintDelay: 30000,
+    voiceScenes: [10, 23, 34, 42, 51, 59, 70, 86]
 };
 //# sourceMappingURL=chapter-four.js.map

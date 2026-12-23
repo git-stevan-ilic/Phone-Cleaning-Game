@@ -8,16 +8,22 @@ export type SfxName = "button-click" | "item-pickup" | "mission-complete" | "cha
                       "phone-ringtone" | "doorbell" | "cash-register" | "shop-bell" | "broom-sweep" | "crowd-cheer" | "camera-shutter";
 
 const sfxVolume   = 0.7;
+const voiceVolume = 1;
 const duckLevel   = 0.35;
 const fadeTime    = 0.15;
 const musicPlayer = new Audio();
 const listeners   = new Set<MusicChangeHandler>();
+const voiceCache  = new Map<string, HTMLAudioElement>();
+const numberOnes  = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+                     "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+const numberTens  = ["", "", "twenty", "thirty"];
 
-let audioContext:AudioContext | null = null;
-let musicGain:GainNode | null        = null;
-let isUnlocked                       = false;
-let isDucked                         = false;
-let currentSong:SongInfo             = getSong(getMusicSettings().songID) ?? getSong(defaultSongID) as SongInfo;
+let audioContext:AudioContext | null     = null;
+let musicGain:GainNode | null            = null;
+let currentVoice:HTMLAudioElement | null = null;
+let isUnlocked                           = false;
+let isDucked                             = false;
+let currentSong:SongInfo                 = getSong(getMusicSettings().songID) ?? getSong(defaultSongID) as SongInfo;
 
 /*--Helpers-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
 function getTargetVolume():number{
@@ -131,4 +137,61 @@ export function playSfx(name:SfxName):HTMLAudioElement | null{
     sound.volume = sfxVolume;
     sound.play().catch(()=>undefined);
     return sound;
+};
+
+/*--Voice Helpers-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+function numberWord(value:number):string{
+    if(value < 20) return numberOnes[value] as string;
+    const tens = numberTens[Math.floor(value / 10)] as string;
+    const rest = value % 10;
+    if(rest === 0) return tens;
+    return `${tens}-${numberOnes[rest] as string}`;
+};
+function getVoicePath(lineID:string):string{
+    const chapterID = Number(lineID.slice(2, lineID.indexOf("-")));
+    return `assets/audio/voice/chapter-${numberWord(chapterID)}/${lineID}.mp3`;
+};
+function getVoice(lineID:string):HTMLAudioElement{
+    const cached = voiceCache.get(lineID);
+    if(cached) return cached;
+    const voice   = new Audio(getVoicePath(lineID));
+    voice.preload = "auto";
+    voice.volume  = voiceVolume;
+    voice.addEventListener("error", ()=>console.warn(`Missing voice ${lineID}`), {once:true});
+    voiceCache.set(lineID, voice);
+    return voice;
+};
+
+/*--Voice-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+export function preloadVoices(lineIDs:string[]):void{
+    lineIDs.forEach((lineID)=>getVoice(lineID).load());
+};
+export function releaseVoices(keepIDs:string[]):void{
+    const keep = new Set(keepIDs);
+    voiceCache.forEach((voice, lineID)=>{
+        if(keep.has(lineID) || voice === currentVoice) return;
+        voice.removeAttribute("src");
+        voice.load();
+        voiceCache.delete(lineID);
+    });
+};
+export function playVoice(lineID:string):void{
+    stopVoice();
+    if(!isUnlocked) return;
+    currentVoice             = getVoice(lineID);
+    currentVoice.currentTime = 0;
+    currentVoice.play().catch(()=>undefined);
+};
+export function stopVoice():void{
+    if(!currentVoice) return;
+    currentVoice.pause();
+    currentVoice.currentTime = 0;
+    currentVoice             = null;
+};
+export function pauseVoice():void{
+    if(currentVoice) currentVoice.pause();
+};
+export function resumeVoice():void{
+    if(!isUnlocked || !currentVoice || currentVoice.ended) return;
+    currentVoice.play().catch(()=>undefined);
 };

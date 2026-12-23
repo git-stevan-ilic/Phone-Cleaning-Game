@@ -20,6 +20,7 @@ export const chapterTwo = {
         sceneCountingDay
     ],
     assets: chapterTwoAssets,
-    hintDelay: 20
+    hintDelay: 20,
+    voiceScenes: [19, 35, 44, 53, 65, 76, 86, 95]
 };
 //# sourceMappingURL=chapter-two.js.map

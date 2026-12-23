@@ -20,6 +20,7 @@ export const chapterThree = {
         sceneClosingTime
     ],
     assets: chapterThreeAssets,
-    hintDelay: 15
+    hintDelay: 15,
+    voiceScenes: [16, 26, 37, 51, 62, 69, 80, 92]
 };
 //# sourceMappingURL=chapter-three.js.map

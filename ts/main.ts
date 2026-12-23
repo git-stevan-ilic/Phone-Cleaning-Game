@@ -1,4 +1,5 @@
 /*--Initial-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
+import { chapterFour } from "./chapters/chapter-four/chapter-four.js";
 import { chapterThree } from "./chapters/chapter-three/chapter-three.js";
 import { chapterTwo } from "./chapters/chapter-two/chapter-two.js";
 import { chapterOne } from "./chapters/chapter-one/chapter-one.js";
@@ -17,7 +18,8 @@ let isChapterRunning = false;
 const chapterDefinitions = new Map<number, ChapterDefinition>([
     [chapterOne.chapterID, chapterOne],
     [chapterTwo.chapterID, chapterTwo],
-    [chapterThree.chapterID, chapterThree]
+    [chapterThree.chapterID, chapterThree],
+    [chapterFour.chapterID, chapterFour]
 ]);
 
 /*--Chapters----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/

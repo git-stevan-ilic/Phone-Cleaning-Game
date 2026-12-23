@@ -16,6 +16,7 @@ export interface StationConfig{
     tool:         string;
     needsAlcohol: boolean;
     usesPressure: boolean;
+    pressureLimit?: number;
     dirt:         DirtSpec[];
     seed:         number;
     brushSize:    number;
@@ -68,6 +69,7 @@ const dryStrength     = 0.3;
 const warningCooldown = 2600;
 const checkTime       = 1200;
 const flipTime        = 1000;
+const zoneBottom      = 0.2;
 
 /*--HUD---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/
 function createNode<K extends keyof HTMLElementTagNameMap>(tag:K, className:string, text:string | null = null):HTMLElementTagNameMap[K]{
@@ -262,7 +264,7 @@ function cleanImage(context:SceneContext, ui:StationUI, tools:ToolState, station
             }
             lastMove                     = {x:point.x, y:point.y, time:time};
             ui.pressureFill.style.height = `${Math.round(pressure * 100)}%`;
-            const tooHard                = pressure > safePressure;
+            const tooHard                = pressure > (station.pressureLimit ?? safePressure);
             ui.pressure.classList.toggle("is-too-hard", tooHard);
             if(tooHard) warn(options.warnings.pressure);
             return tooHard;
@@ -349,6 +351,8 @@ async function runStation(context:SceneContext, ui:StationUI, tools:ToolState, s
     tools.isDamp       = false;
     ui.progress.hidden = false;
     ui.pressure.hidden = !station.usesPressure;
+    const zone = ui.pressure.querySelector<HTMLElement>(".pressure-zone");
+    if(zone) zone.style.height = `${Math.round(((station.pressureLimit ?? safePressure) - zoneBottom) * 100)}%`;
     updateStationButtons(ui, station.stationID, completed);
     setInstruction(ui.hud, station.instruction);
     context.setHint(null);

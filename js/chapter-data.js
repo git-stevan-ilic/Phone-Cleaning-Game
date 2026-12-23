@@ -44,7 +44,7 @@ export const chapters = [
         rewardMoney: 500,
         cardImage: "assets/images/chapter-cards/chapter-04-card.webp",
         isFeatured: true,
-        isPlayable: false
+        isPlayable: true
     },
     lockedChapter(5, "The Come Up", "easy", 10000),
     lockedChapter(6, "The Visionary", "easy", 700),

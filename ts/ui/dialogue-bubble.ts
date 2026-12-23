@@ -15,7 +15,9 @@ export const speakers:Record<SpeakerID, SpeakerInfo> = {
     walter:  {displayName:"Mr. Briggs",  side:"right"},
     kyle:    {displayName:"Kyle",        side:"right"},
     andre:   {displayName:"Andre",       side:"right"},
-    mike:    {displayName:"Mike",        side:"right"}
+    mike:    {displayName:"Mike",        side:"right"},
+    renee:   {displayName:"Ms. Coleman", side:"right"},
+    grace:   {displayName:"Grace",       side:"right"}
 };
 
 /*--Helpers-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------*/

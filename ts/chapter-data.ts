@@ -19,7 +19,7 @@ export const chapters:ChapterInfo[] = [
         isFeatured:  true,
         isPlayable:  true
     },
-        {
+    {
         chapterID:   2,
         title:       "Word Spreads in Greer",
         description: "Help more locals as word spreads. Take on multiple phone & tablet cleanings.",
@@ -29,7 +29,7 @@ export const chapters:ChapterInfo[] = [
         isFeatured:  true,
         isPlayable:  true
     },
-        {
+    {
         chapterID:   3,
         title:       "The Shop on Poinsett Street",
         description: "Lease and open the first shop. Hire staff, upgrade tools, serve more customers.",
@@ -47,7 +47,7 @@ export const chapters:ChapterInfo[] = [
         rewardMoney: 500,
         cardImage:   "assets/images/chapter-cards/chapter-04-card.webp",
         isFeatured:  true,
-        isPlayable:  false
+        isPlayable:  true
     },
     lockedChapter(5,  "The Come Up",                                              "easy", 10000),
     lockedChapter(6,  "The Visionary",                                            "easy", 700),

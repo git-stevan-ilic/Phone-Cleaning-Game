@@ -9,6 +9,7 @@ const dryStrength = 0.3;
 const warningCooldown = 2600;
 const checkTime = 1200;
 const flipTime = 1000;
+const zoneBottom = 0.2;
 function createNode(tag, className, text = null) {
     const node = document.createElement(tag);
     node.className = className;
@@ -213,7 +214,7 @@ function cleanImage(context, ui, tools, station, options, imagePath, seed) {
             }
             lastMove = { x: point.x, y: point.y, time: time };
             ui.pressureFill.style.height = `${Math.round(pressure * 100)}%`;
-            const tooHard = pressure > safePressure;
+            const tooHard = pressure > (station.pressureLimit ?? safePressure);
             ui.pressure.classList.toggle("is-too-hard", tooHard);
             if (tooHard)
                 warn(options.warnings.pressure);
@@ -307,6 +308,9 @@ async function runStation(context, ui, tools, station, options, completed) {
     tools.isDamp = false;
     ui.progress.hidden = false;
     ui.pressure.hidden = !station.usesPressure;
+    const zone = ui.pressure.querySelector(".pressure-zone");
+    if (zone)
+        zone.style.height = `${Math.round(((station.pressureLimit ?? safePressure) - zoneBottom) * 100)}%`;
     updateStationButtons(ui, station.stationID, completed);
     setInstruction(ui.hud, station.instruction);
     context.setHint(null);

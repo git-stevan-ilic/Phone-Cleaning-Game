@@ -4,6 +4,7 @@ const alphaThreshold = 24;
 const measureInterval = 120;
 const hintGrid = 8;
 const fullArea = { x: 0, y: 0, width: 1, height: 1 };
+const sandColors = ["214, 190, 140", "196, 170, 120", "232, 214, 170", "160, 135, 95"];
 function createRandom(seed) {
     let state = seed >>> 0;
     return () => {
@@ -108,7 +109,23 @@ function paintDirt(context, random, spec, width, height) {
             case "sticky":
                 paintSticky(context, random, x, y, between(random, 0.08, 0.18) * width);
                 break;
+            case "sand":
+                paintSand(context, random, x, y, between(random, 0.03, 0.07) * width);
+                break;
         }
+    }
+}
+;
+function paintSand(context, random, x, y, size) {
+    const grains = Math.round(between(random, 25, 40));
+    for (let grain = 0; grain < grains; grain++) {
+        const angle = between(random, 0, Math.PI * 2);
+        const distance = Math.pow(random(), 1.6) * size;
+        const color = sandColors[Math.floor(random() * sandColors.length)] ?? sandColors[0];
+        context.fillStyle = `rgba(${color}, ${between(random, 0.75, 0.95)})`;
+        context.beginPath();
+        context.arc(x + Math.cos(angle) * distance, y + Math.sin(angle) * distance, between(random, size * 0.04, size * 0.09), 0, Math.PI * 2);
+        context.fill();
     }
 }
 ;

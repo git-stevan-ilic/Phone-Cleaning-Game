@@ -11,6 +11,8 @@ export interface SpeakerExpressions{
     kyle:    "neutral" | "happy";
     andre:   "neutral" | "happy" | "surprised";
     mike:    "neutral" | "worried" | "happy";
+    renee:   "neutral" | "worried" | "happy";
+    grace:   "neutral" | "happy" | "surprised";
 }
 
 export type SpeakerID   = keyof SpeakerExpressions;

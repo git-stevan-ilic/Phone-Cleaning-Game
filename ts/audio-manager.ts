@@ -4,8 +4,8 @@ import { getMusicSettings, updateMusicSettings } from "./game-state.js";
 import type { SongInfo } from "./song-data.js";
 
 export type MusicChangeHandler = (song:SongInfo, isPaused:boolean)=>void;
-export type SfxName = "button-click" | "item-pickup" | "mission-complete" | "chapter-win" | "cloth-wipe" | 
-                      "brush-scrub" | "phone-ringtone" | "doorbell" | "cash-register" | "shop-bell" | "broom-sweep";
+export type SfxName = "button-click" | "item-pickup" | "mission-complete" | "chapter-win" | "cloth-wipe" | "brush-scrub" | 
+                      "phone-ringtone" | "doorbell" | "cash-register" | "shop-bell" | "broom-sweep" | "crowd-cheer" | "camera-shutter";
 
 const sfxVolume   = 0.7;
 const duckLevel   = 0.35;
